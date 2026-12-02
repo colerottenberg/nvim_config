@@ -76,7 +76,7 @@ return {
   {
     'mrcjkb/rustaceanvim',
     version = '^9',
-    ft = 'rust',
+    lazy = false,
     init = function()
       -- rustaceanvim reads this global; must exist before the rust ftplugin runs.
       ---@type rustaceanvim.Opts
