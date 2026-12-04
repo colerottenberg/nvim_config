@@ -107,16 +107,16 @@ return {
           load_rust_types = function()
             return false
           end,
-          configuration = function()
-            return {
-              name = 'Rust debug client',
-              type = 'codelldb',
-              request = 'launch',
-              stopOnEntry = false,
-              sourceLanguages = { 'rust' },
-              initCommands = rust_lldb_init_commands(),
-            }
-          end,
+          -- configuration = function()
+          --   return {
+          --     name = 'Rust debug client',
+          --     type = 'codelldb',
+          --     request = 'launch',
+          --     stopOnEntry = false,
+          --     sourceLanguages = { 'rust' },
+          --     initCommands = rust_lldb_init_commands(),
+          --   }
+          -- end,
         },
         tools = {
           enable_clippy = false,
@@ -180,27 +180,6 @@ return {
     },
   },
 
-  {
-    'cordx56/rustowl',
-    version = '*', -- Latest stable version
-    build = 'cargo install rustowl',
-    lazy = false, -- This plugin is already lazy
-    ---@type rustowl.Config
-    opts = {
-      auto_enable = false,
-      idle_time = 300,
-    },
-    keys = {
-      {
-        '<LocalLeader>a',
-        function()
-          require('rustowl').toggle()
-        end,
-        desc = 'Show Rustowl',
-        ft = 'rust',
-      },
-    },
-  },
   {
     'Saecki/crates.nvim',
     event = { 'BufRead Cargo.toml' },
