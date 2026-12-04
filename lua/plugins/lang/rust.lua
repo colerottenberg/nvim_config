@@ -47,8 +47,8 @@ end
 -- "error: empty command". Newer toolchains ship only lldb_lookup.py (which
 -- registers everything on import); older ones also ship lldb_commands.
 -- Runs per debug launch, so a project's rust-toolchain.toml is respected.
-local function rust_lldb_init_commands()
-  local res = vim.system({ 'rustc', '--print', 'sysroot' }, { text = true, cwd = vim.fn.getcwd() }):wait()
+local function rust_lldb_init_commands(cwd)
+  local res = vim.system({ 'rustc', '--print', 'sysroot' }, { text = true, cwd = cwd or vim.fn.getcwd() }):wait()
   if res.code ~= 0 then
     return {}
   end
@@ -69,6 +69,197 @@ local function rust_lldb_init_commands()
     f:close()
   end
   return cmds
+end
+
+-- ── Named nvim-dap configurations ────────────────────────────────────────
+--
+-- rustaceanvim owns the configurations generated from Cargo/rust-analyzer.
+-- These entries are separate, session-only configurations for executables
+-- that the user wants to launch repeatedly without answering the prompts
+-- again.
+local named_rust_configs = {}
+local named_rust_config_order = {}
+
+local function setup_rust_dap()
+  local dap = require('dap')
+  dap.configurations.rust = dap.configurations.rust or {}
+  return dap
+end
+
+-- Prefer the adapter already configured by Mason/nvim-dap. If it has not
+-- been registered yet, reuse rustaceanvim's resolved adapter so custom
+-- configurations work before :RustLsp debuggables has been invoked.
+local function rust_adapter_name()
+  local dap = setup_rust_dap()
+
+  if dap.adapters.codelldb then
+    return 'codelldb'
+  end
+
+  local ok, rust_config = pcall(require, 'rustaceanvim.config')
+  if ok and rust_config.dap then
+    local adapter = rust_config.dap.adapter
+    if type(adapter) == 'function' then
+      local adapter_ok
+      adapter_ok, adapter = pcall(adapter)
+      if not adapter_ok then
+        adapter = nil
+      end
+    end
+
+    if type(adapter) == 'table' then
+      local name = adapter.type == 'server' and 'codelldb' or 'lldb'
+      dap.adapters[name] = dap.adapters[name] or adapter
+      return name
+    end
+  end
+
+  if dap.adapters.lldb then
+    return 'lldb'
+  end
+
+  vim.notify('Rust DAP requires codelldb or lldb-dap', vim.log.levels.ERROR)
+  return nil
+end
+
+local function resolve_path(path, base)
+  path = vim.trim(path or '')
+  if path == '' then
+    return nil
+  end
+
+  path = vim.fn.expand(path)
+  if vim.fn.isabsolutepath(path) == 1 then
+    return vim.fs.normalize(path)
+  end
+
+  return vim.fs.normalize(vim.fs.joinpath(base or vim.fn.getcwd(), path))
+end
+
+local function parse_dap_args(input)
+  if input == '' then
+    return {}
+  end
+  return vim.split(input, '%s+', { trimempty = true })
+end
+
+local function add_named_rust_config(config)
+  local dap = setup_rust_dap()
+  local previous = named_rust_configs[config.name]
+
+  if previous then
+    for index, entry in ipairs(dap.configurations.rust) do
+      if entry == previous then
+        table.remove(dap.configurations.rust, index)
+        break
+      end
+    end
+  else
+    table.insert(named_rust_config_order, config.name)
+  end
+
+  named_rust_configs[config.name] = config
+  table.insert(dap.configurations.rust, config)
+  return dap
+end
+
+local function run_named_rust_config(config)
+  local dap = setup_rust_dap()
+  dap.run(vim.deepcopy(config))
+end
+
+-- Create a concrete configuration once. Do not store prompt functions in the
+-- DAP table: subsequent launches should reuse exactly what the user entered.
+local function create_named_rust_config()
+  local adapter = rust_adapter_name()
+  if not adapter then
+    return
+  end
+
+  vim.ui.input({ prompt = 'Rust DAP configuration name: ' }, function(name)
+    if name == nil then
+      return
+    end
+    name = vim.trim(name)
+    if name == '' then
+      vim.notify('Rust DAP configuration name cannot be empty', vim.log.levels.WARN)
+      return
+    end
+
+    vim.ui.input({
+      prompt = 'Working directory: ',
+      default = vim.fn.getcwd(),
+      completion = 'dir',
+    }, function(input_cwd)
+      local cwd = resolve_path(input_cwd)
+      if not cwd then
+        return
+      end
+
+      local cwd_stat = vim.uv.fs_stat(cwd)
+      if not cwd_stat or cwd_stat.type ~= 'directory' then
+        vim.notify('Rust DAP working directory does not exist: ' .. cwd, vim.log.levels.ERROR)
+        return
+      end
+
+      vim.ui.input({
+        prompt = 'Executable: ',
+        default = vim.fs.joinpath(vim.fn.getcwd(), 'target', 'debug'),
+        completion = 'file',
+      }, function(input_program)
+        local program = resolve_path(input_program, cwd)
+        if not program then
+          return
+        end
+
+        local program_stat = vim.uv.fs_stat(program)
+        if not program_stat or program_stat.type ~= 'file' then
+          vim.notify('Rust DAP executable does not exist: ' .. program, vim.log.levels.ERROR)
+          return
+        end
+
+        vim.ui.input({ prompt = 'Arguments: ', completion = 'file' }, function(input_args)
+          if input_args == nil then
+            return
+          end
+
+          local config = {
+            name = name,
+            type = adapter,
+            request = 'launch',
+            program = program,
+            cwd = cwd,
+            args = parse_dap_args(input_args),
+            stopOnEntry = false,
+            sourceLanguages = { 'rust' },
+            initCommands = rust_lldb_init_commands(cwd),
+          }
+
+          if adapter == 'lldb' then
+            config.console = 'integratedTerminal'
+          end
+
+          local dap = add_named_rust_config(config)
+          vim.notify('Saved Rust DAP configuration: ' .. name, vim.log.levels.INFO)
+          dap.run(vim.deepcopy(config))
+        end)
+      end)
+    end)
+  end)
+end
+
+local function pick_named_rust_config()
+  if #named_rust_config_order == 0 then
+    vim.notify('No named Rust DAP configurations', vim.log.levels.INFO)
+    return
+  end
+
+  vim.ui.select(named_rust_config_order, { prompt = 'Rust DAP configuration:' }, function(name)
+    local config = name and named_rust_configs[name]
+    if config then
+      run_named_rust_config(config)
+    end
+  end)
 end
 
 ---@type LazySpec[]
@@ -123,6 +314,15 @@ return {
           executor = 'toggleterm', -- runnables/debuggables output in toggleterm
         },
       }
+
+      -- Keep the Rust configuration table available when nvim-dap is loaded
+      -- by another DAP key before a Rust buffer has attached.
+      vim.api.nvim_create_autocmd('User', {
+        pattern = 'DapConfigured',
+        group = vim.api.nvim_create_augroup('rust_dap_setup', { clear = true }),
+        once = true,
+        callback = setup_rust_dap,
+      })
     end,
     keys = {
       -- Run / debug / test
@@ -133,6 +333,18 @@ return {
       { '<LocalLeader>j', rustlsp({ 'debug', bang = true }), desc = 'Rust: re-debug last target', ft = 'rust' },
       { '<LocalLeader>R', with_args('run'), desc = 'Rust: run with args', ft = 'rust' },
       { '<LocalLeader>D', with_args('debug'), desc = 'Rust: debug with args', ft = 'rust' },
+      {
+        '<LocalLeader>dn',
+        create_named_rust_config,
+        desc = 'Rust: create named DAP config',
+        ft = 'rust',
+      },
+      {
+        '<LocalLeader>dp',
+        pick_named_rust_config,
+        desc = 'Rust: pick named DAP config',
+        ft = 'rust',
+      },
 
       -- Diagnostics / docs / navigation
       { '<LocalLeader>k', rustlsp({ 'hover', 'actions' }), desc = 'Rust: hover actions', ft = 'rust' },
