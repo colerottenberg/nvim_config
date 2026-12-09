@@ -57,22 +57,23 @@ opt.background = 'dark' -- set the default value to dark mode because it's cool
 
 g.markdown_recommended_style = 0
 
--- if jit.os == "Windows" then
---   local o = vim.o
---   o.shell = vim.fn.executable "pwsh" == 1 and "pwsh" or "powershell"
---   o.shellcmdflag =
---     "-NoLogo -NoProfile -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
---   o.shellredir = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
---   o.shellpipe = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
---   o.shellquote = ""
---   o.shellxquote = ""
--- end
--- Optimal Windows PowerShell configuration for Neovim
+-- Windows PowerShell configuration for Neovim.
+-- -NoProfile is critical for speed: without it every shell command (system(),
+-- :!, plugin build steps, ...) cold-starts PowerShell AND loads the user
+-- profile, which can add seconds per call.
 if vim.fn.has('win32') == 1 then
-  vim.o.shell = 'pwsh.exe' -- Or "powershell.exe" if pwsh is not installed
-  vim.o.shellcmdflag = '-NoLogo -Command'
-  vim.o.shellredir = '2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode'
-  vim.o.shellpipe = '2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode'
-  vim.o.shellquote = ''
-  vim.o.shellxquote = ''
+  local shell = vim.fn.executable('pwsh.exe') == 1 and 'pwsh.exe'
+    or (vim.fn.executable('powershell.exe') == 1 and 'powershell.exe' or nil)
+  if shell then
+    vim.o.shell = shell
+    vim.o.shellcmdflag = '-NoLogo -NoProfile -NonInteractive -Command'
+    vim.o.shellredir = '2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode'
+    vim.o.shellpipe = '2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode'
+    vim.o.shellquote = ''
+    vim.o.shellxquote = ''
+  end
 end
+
+-- Remote-plugin providers that are never used: skip their startup discovery.
+g.loaded_ruby_provider = 0
+g.loaded_perl_provider = 0

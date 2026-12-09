@@ -532,8 +532,10 @@ return {
             icon = '󰱼',
             key = 'f',
             desc = 'Find File',
+            -- smart = buffers + recent files (instant) plus fd results streamed
+            -- in; avoids waiting on a cold full-directory scan (slow on Windows).
             action = function()
-              require('snacks.picker').files({ layout = 'dropdown' })
+              require('snacks.picker').smart({ layout = 'dropdown' })
             end,
           },
           { icon = '󱎸', key = 'w', desc = 'Find Word', action = '<Leader>fw' },
