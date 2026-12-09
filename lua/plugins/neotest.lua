@@ -11,6 +11,7 @@ return {
   dependencies = {
     'nvim-neotest/nvim-nio',
     'nvim-lua/plenary.nvim',
+    'orjangj/neotest-ctest',
     'nvim-treesitter/nvim-treesitter',
     'mrcjkb/rustaceanvim', -- provides the rust adapter module
     'nvim-neotest/neotest-python',
