@@ -6,6 +6,19 @@ local cmake_ft = { 'c', 'cpp', 'cmake', 'objc', 'objcpp', 'cuda', 'proto' }
 return {
   ---@type LazySpec
   {
+    'folke/snacks.nvim',
+    keys = {
+      {
+        '<localleader>s',
+        function()
+          require('snacks.picker').treesitter({ focus = 'list', layout = 'right' })
+        end,
+        ft = { 'c', 'cpp' },
+      },
+    },
+  },
+  ---@type LazySpec
+  {
     'Civitasv/cmake-tools.nvim',
     ft = { 'c', 'cpp', 'cmake', 'objc', 'objcpp', 'cuda', 'proto' },
     dependencies = { 'stevearc/overseer.nvim', 'akinsho/toggleterm.nvim', 'nvim-lua/plenary.nvim' },
