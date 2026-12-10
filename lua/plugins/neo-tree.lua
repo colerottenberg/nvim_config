@@ -167,7 +167,7 @@ return {
         ['<Space>'] = nil,
         ['[b'] = 'prev_source',
         [']b'] = 'next_source',
-        ['<S-g>'] = 'git_diffview',
+        ['<Space>g'] = 'git_diffview',
         ['<C-g>'] = 'git_difftool',
         O = 'system_open',
         Y = 'copy_selector',
