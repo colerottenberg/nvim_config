@@ -14,6 +14,7 @@ return {
       desc = 'Toggle outline',
     },
   },
+  ---@module "outline"
   ---@type outline.SetupOpts
   opts = {
     outline_window = {
@@ -21,9 +22,4 @@ return {
       auto_close = true,
     },
   },
-
-  config = function(_, opts)
-    local outline = require('outline')
-    outline.setup(opts)
-  end,
 }

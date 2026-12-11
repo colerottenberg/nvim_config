@@ -433,6 +433,7 @@ return {
       desc = 'Zen mode (centered)',
     },
   },
+  ---@module "snacks"
   ---@type snacks.Config
   opts = {
     ---@type snacks.bigfile.Config

@@ -18,7 +18,12 @@ end
 
 return {
   -- Custom ------------------------------------------------------------------
+  s(
+    { trig = 'mt', desc = 'Module & Type Alias' },
+    fmt('---@module "<>"\n---@type <>', { i(1), i(2) }, { delimiters = '<>' })
+  ),
   s({ trig = 'type', desc = 'Type Alias' }, fmt('---@type <>', { i(1) }, { delimiters = '<>' })),
+  s({ trig = 'mod', desc = 'Module Alias' }, fmt('---@module "<>"', { i(1) }, { delimiters = '<>' })),
   s(
     { trig = 'opts', desc = 'Opts table for LazyNvim' },
     fmt('---@type <>|nil\nopts = {\n\t<>\n},', { i(1), i(2) }, { delimiters = '<>' })

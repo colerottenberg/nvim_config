@@ -21,5 +21,7 @@ return {
       desc = 'Previous TODO comment',
     },
   },
+  ---@module "todo-comments"
+  ---@type TodoOptions
   opts = {},
 }

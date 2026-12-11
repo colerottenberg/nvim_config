@@ -7,6 +7,8 @@ return {
   keys = {
     { '<Leader>ut', '<Cmd>TransparentToggle<CR>', desc = 'Toggle transparency' },
   },
+  ---@module "transparent"
+  ---@type TransparentConfig
   opts = {
     extra_groups = {
       'NormalFloat',
@@ -43,8 +45,4 @@ return {
       'lualine_z',
     },
   },
-  config = function(_, opts)
-    local transparent = require('transparent')
-    transparent.setup(opts)
-  end,
 }

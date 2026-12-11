@@ -83,20 +83,16 @@ return {
       desc = 'Sort by tab',
     },
   },
-  opts = function()
-    ---@type bufferline.UserConfig
-    return {
-      options = {
-        themable = true,
-        offsets = {
-          { filetype = 'neo-tree', text = 'Neo-tree', highlight = 'Directory', text_align = 'left' },
-        },
-        diagnostics = 'nvim_lsp',
-        separator_style = 'slope',
+  ---@module "bufferline"
+  ---@type bufferline.UserConfig
+  opts = {
+    options = {
+      themable = true,
+      offsets = {
+        { filetype = 'neo-tree', text = 'Neo-tree', highlight = 'Directory', text_align = 'left' },
       },
-    }
-  end,
-  config = function(_, opts)
-    require('bufferline').setup(opts)
-  end,
+      diagnostics = 'nvim_lsp',
+      separator_style = 'slope',
+    },
+  },
 }

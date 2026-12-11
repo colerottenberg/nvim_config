@@ -3,6 +3,8 @@
 return {
   'folke/which-key.nvim',
   event = 'VeryLazy',
+  ---@module "which-key"
+  ---@type wk.Opts
   opts = {
     icons = { group = '', rules = false, separator = '-' },
     spec = {

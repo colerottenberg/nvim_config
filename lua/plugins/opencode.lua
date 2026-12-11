@@ -1,6 +1,7 @@
 ---@type LazySpec
 return {
   'sudo-tee/opencode.nvim',
+  ---@module "opencode"
   ---@type OpencodeConfig
   opts = {
     ---@type OpencodeServerConfig

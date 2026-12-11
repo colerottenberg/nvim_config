@@ -391,10 +391,12 @@ return {
       { '<LocalLeader>co', rustlsp('openCargo'), desc = 'Rust: open Cargo.toml', ft = 'rust' },
     },
   },
-
+  ---@type LazySpec
   {
     'Saecki/crates.nvim',
     event = { 'BufRead Cargo.toml' },
+    --- @module crates
+    --- @type crates.UserConfig
     opts = {
       completion = { crates = { enabled = true } },
       lsp = {
@@ -425,7 +427,7 @@ return {
           map('x', '<LocalLeader>U', crates.upgrade_crates, 'Crates: upgrade selected')
           map('n', '<LocalLeader>a', crates.update_all_crates, 'Crates: update all')
           map('n', '<LocalLeader>A', crates.upgrade_all_crates, 'Crates: upgrade all')
-          map('n', '<LocalLeader>T', crates.toggle, 'Crates: toggle virtual text')
+          map('n', '<LocalLeader>h', crates.toggle, 'Crates: toggle virtual text')
           map('n', '<LocalLeader>oc', crates.open_crates_io, 'Crates: open crates.io')
           map('n', '<LocalLeader>od', crates.open_documentation, 'Crates: open docs.rs')
           map('n', '<LocalLeader>or', crates.open_repository, 'Crates: open repository')
