@@ -451,6 +451,12 @@ return {
     },
     picker = {
       sources = {
+        help = {
+          confirm = {
+            action = 'help',
+            cmd = 'tab',
+          },
+        },
         notifications = {
           win = {
             list = {
