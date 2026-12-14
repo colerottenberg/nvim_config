@@ -87,10 +87,10 @@ map('x', '<Tab>', '>gv', { desc = 'Indent line' })
 map('x', '<S-Tab>', '<gv', { desc = 'Unindent line' })
 
 -- Terminal window navigation (matches split navigation from smart-splits).
-map('t', '<C-H>', '<Cmd>wincmd h<CR>', { desc = 'Terminal left window navigation' })
-map('t', '<C-J>', '<Cmd>wincmd j<CR>', { desc = 'Terminal down window navigation' })
-map('t', '<C-K>', '<Cmd>wincmd k<CR>', { desc = 'Terminal up window navigation' })
-map('t', '<C-L>', '<Cmd>wincmd l<CR>', { desc = 'Terminal right window navigation' })
+map('t', '<C-w><C-H>', '<Cmd>wincmd h<CR>', { desc = 'Terminal left window navigation' })
+map('t', '<C-w><C-J>', '<Cmd>wincmd j<CR>', { desc = 'Terminal down window navigation' })
+map('t', '<C-w><C-K>', '<Cmd>wincmd k<CR>', { desc = 'Terminal up window navigation' })
+map('t', '<C-w><C-L>', '<Cmd>wincmd l<CR>', { desc = 'Terminal right window navigation' })
 
 -- ── UI / UX toggles (<Leader>u*) ──────────────────────────────────────────
 local function notify_toggle(name, value)
