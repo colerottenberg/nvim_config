@@ -30,7 +30,7 @@ local keys = {
   { '<Leader>tv', '<Cmd>ToggleTerm direction=vertical<CR>', desc = 'Vertical terminal' },
   { '<Leader>ts', '<Cmd>TermSelect<CR>', desc = 'Select terminal' },
   {
-    '<Leader>tb',
+    '<Leader>tt',
     function()
       require('toggleterm').toggle(nil, nil, nil, 'tab')
     end,
