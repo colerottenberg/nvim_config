@@ -36,13 +36,6 @@ local keys = {
     end,
     desc = 'Tab terminal',
   },
-  {
-    '<Leader>tz',
-    function()
-      require('toggleterm').exec('zellij', nil, nil, nil, 'float', nil, true, true)
-    end,
-    desc = 'Tab terminal',
-  },
 }
 
 if vim.fn.executable('ptpython') == 1 or vim.fn.executable('python') == 1 or vim.fn.executable('python3') == 1 then

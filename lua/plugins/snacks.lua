@@ -323,6 +323,13 @@ return {
       end,
       desc = 'Get Symbols',
     },
+    {
+      '<Leader>lt',
+      function()
+        require('snacks.picker').treesitter({ focus = 'list', layout = 'right', filter = { lua = true } })
+      end,
+      desc = 'Treesitter Symbols',
+    },
     -- Github Keybindings
     {
       '<Leader>ghi',
