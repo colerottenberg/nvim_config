@@ -549,7 +549,7 @@ return {
             -- smart = buffers + recent files (instant) plus fd results streamed
             -- in; avoids waiting on a cold full-directory scan (slow on Windows).
             action = function()
-              require('snacks.picker').smart({ layout = 'dropdown' })
+              require('snacks.picker').smart({ layout = 'dropdown', filter = { cwd = true } })
             end,
           },
           { icon = '󱎸', key = 'w', desc = 'Find Word', action = '<Leader>fw' },
@@ -593,8 +593,10 @@ return {
         }, '\n'),
       },
       sections = {
-        { section = 'header', padding = 5 },
-        { section = 'keys', gap = 1, padding = 3 },
+        { section = 'header', padding = 1 },
+        { icon = ' ', section = 'keys', title = 'Keymaps', indent = 2, padding = 1 },
+        { icon = ' ', title = 'Recent Files', section = 'recent_files', indent = 2, padding = 1 },
+        { icon = ' ', title = 'Projects', section = 'projects', indent = 2, padding = 1 },
         -- The built-in startup section works again under lazy.nvim.
         { section = 'startup' },
       },
