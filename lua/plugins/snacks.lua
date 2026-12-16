@@ -594,9 +594,9 @@ return {
       },
       sections = {
         { section = 'header', padding = 1 },
-        { icon = ' ', section = 'keys', title = 'Keymaps', indent = 2, padding = 1 },
-        { icon = ' ', title = 'Recent Files', section = 'recent_files', indent = 2, padding = 1 },
+        { icon = ' ', title = 'Recent Files', section = 'recent_files', cwd = true, indent = 2, padding = 1 },
         { icon = ' ', title = 'Projects', section = 'projects', indent = 2, padding = 1 },
+        { icon = ' ', section = 'keys', title = 'Keymaps', indent = 2, padding = 1 },
         -- The built-in startup section works again under lazy.nvim.
         { section = 'startup' },
       },
