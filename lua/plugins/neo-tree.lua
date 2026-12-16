@@ -1,19 +1,5 @@
--- File explorer. Ported from AstroNvim's neo-tree defaults, plus the custom
--- terminal / find-in-dir integrations.
-
-local git_available = vim.fn.executable('git') == 1
-
-local sources = { 'filesystem', 'buffers' }
-local selector_sources = {
-  { source = 'filesystem', display_name = '󰉓 File' },
-  { source = 'buffers', display_name = '󰈚 Bufs' },
-}
-if git_available then
-  table.insert(sources, 'git_status')
-  table.insert(selector_sources, { source = 'git_status', display_name = '󰊢 Git' })
-end
-table.insert(selector_sources, { source = 'diagnostics', display_name = '󰒡 Diagnostic' })
-
+---@module "lazy"
+---@type LazySpec
 return {
   'nvim-neo-tree/neo-tree.nvim',
   cmd = 'Neotree',
@@ -24,27 +10,22 @@ return {
   },
   keys = {
     { '<Leader>e', '<Cmd>Neotree toggle<CR>', desc = 'Toggle Explorer' },
-    {
-      '<Leader>O',
-      function()
-        if vim.bo.filetype == 'neo-tree' then
-          vim.cmd.wincmd('p')
-        else
-          vim.cmd.Neotree('focus')
-        end
-      end,
-      desc = 'Toggle Explorer Focus',
-    },
   },
+  ---@module "neo-tree"
+  ---@type neotree.Config
   opts = {
-    enable_git_status = git_available,
+    enable_git_status = true,
     auto_clean_after_session_restore = true,
     close_if_last_window = true,
-    sources = sources,
+    sources = { 'filesystem', 'buffers', 'git_status' },
     source_selector = {
       winbar = true,
       content_layout = 'center',
-      sources = selector_sources,
+      sources = {
+        { source = 'filesystem', display_name = '󰉓 File' },
+        { source = 'buffers', display_name = '󰈚 Bufs' },
+        { source = 'git_status', display_name = '󰊢 Git' },
+      },
     },
     default_component_configs = {
       indent = { padding = 0, expander_collapsed = '', expander_expanded = '' },
@@ -173,13 +154,7 @@ return {
         Y = 'copy_selector',
         h = 'parent_or_close',
         l = 'child_or_open',
-        P = {
-          'toggle_preview',
-          config = {
-            use_float = true,
-          },
-        },
-        -- ['T'] = 'none',
+        ['P'] = 'toggle_preview',
         ['t'] = function(state)
           local node = state.tree:get_node()
           local path = node.path
