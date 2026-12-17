@@ -20,6 +20,13 @@ return {
       end,
       desc = 'Previous TODO comment',
     },
+    {
+      '<Leader>fT',
+      function()
+        Snacks.picker.todo_comments()
+      end,
+      desc = 'Find TODO comments',
+    },
   },
   ---@module "todo-comments"
   ---@type TodoOptions

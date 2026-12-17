@@ -17,14 +17,6 @@ local edit_config = function()
   require('snacks.picker').files({ cwd = init_dir })
 end
 
----@param name string
----@param cfg? snacks.picker.Config
-local function picker(name, cfg)
-  return function()
-    require('snacks.picker')[name](cfg or { focus = 'input' })
-  end
-end
-
 -- The picker prompt force-enters insert mode on every BufEnter
 -- (snacks/picker/core/input.lua), so anything that returns focus to it must
 -- stopinsert afterwards to keep us in normal mode.
@@ -161,6 +153,24 @@ return {
   lazy = false,
   priority = 900,
   keys = {
+    {
+      '<Leader>N',
+      function()
+        Snacks.win({
+          file = vim.api.nvim_get_runtime_file('doc/news.txt', false)[1],
+          width = 0.6,
+          height = 0.6,
+          wo = {
+            spell = false,
+            wrap = false,
+            signcolumn = 'yes',
+            statuscolumn = ' ',
+            conceallevel = 3,
+          },
+        })
+      end,
+      desc = 'Neovim News',
+    },
     -- find
     {
       '<Leader>ft',
@@ -169,49 +179,61 @@ return {
       end,
       desc = 'Find themes',
     },
-    {
-      '<Leader>fT',
-      picker('todo_comments', { focus = 'list', layout = 'right' }),
-      desc = 'Find TODO comments',
-    },
+
     {
       '<Leader>fB',
-      picker('grep', { buffers = true }),
+      function()
+        Snacks.picker.grep({ buffers = true })
+      end,
       desc = 'Find word in buffers',
     },
     {
       '<Leader>ff',
-      picker('files'),
+      function()
+        Snacks.picker.files()
+      end,
       desc = 'Find files',
     },
     {
       '<Leader>fF',
-      picker('files', { hidden = true, ignored = true }),
+      function()
+        Snacks.picker.files({ hidden = true, ignored = true })
+      end,
       desc = 'Find all files',
     },
     {
       '<Leader>fg',
-      picker('git_files'),
+      function()
+        Snacks.picker.git_files()
+      end,
       desc = 'Find git files',
     },
     {
       '<Leader>fs',
-      picker('git_status'),
+      function()
+        Snacks.picker.git_status()
+      end,
       desc = 'Find git status',
     },
     {
       '<Leader>fw',
-      picker('grep'),
+      function()
+        Snacks.picker.grep()
+      end,
       desc = 'Find words',
     },
     {
       '<Leader>fW',
-      picker('grep', { hidden = true, ignored = true }),
+      function()
+        Snacks.picker.grep({ hidden = true, ignored = true })
+      end,
       desc = 'Find all words',
     },
     {
       '<Leader>fl',
-      picker('lines', { layout = 'dropdown' }),
+      function()
+        Snacks.picker.lines({ layout = 'dropdown' })
+      end,
       desc = 'Find lines',
     },
     {
@@ -234,32 +256,92 @@ return {
       mode = { 'n', 'x' },
       desc = 'Find word under cursor',
     },
-    { '<Leader>fo', picker('recent'), desc = 'Find recent files' },
-    { '<Leader>fh', picker('help'), desc = 'Find help' },
-    { '<Leader>fk', picker('keymaps'), desc = 'Find keymaps' },
-    { '<Leader>fm', picker('man'), desc = 'Find man pages' },
-    { '<Leader>fr', picker('registers'), desc = 'Find registers' },
-    { '<Leader>fC', picker('commands'), desc = 'Find commands' },
+    {
+      '<Leader>fo',
+      function()
+        Snacks.picker.recent()
+      end,
+      desc = 'Find recent files',
+    },
+    {
+      '<Leader>fh',
+      function()
+        Snacks.picker.help()
+      end,
+      desc = 'Find help',
+    },
+    {
+      '<Leader>fk',
+      function()
+        Snacks.picker.keymaps()
+      end,
+      desc = 'Find keymaps',
+    },
+    {
+      '<Leader>fm',
+      function()
+        Snacks.picker.man()
+      end,
+      desc = 'Find man pages',
+    },
+    {
+      '<Leader>fr',
+      function()
+        Snacks.picker.registers()
+      end,
+      desc = 'Find registers',
+    },
+    {
+      '<Leader>fC',
+      function()
+        Snacks.picker.commands()
+      end,
+      desc = 'Find commands',
+    },
     {
       '<Leader>fn',
-      picker('notifications'),
+      function()
+        Snacks.picker.notifications()
+      end,
       desc = 'Find notifications',
     },
     {
       '<Leader>f<CR>',
-      picker('resume'),
+      function()
+        Snacks.picker.resume()
+      end,
       desc = 'Resume last picker',
     },
     {
       '<Leader>fp',
-      picker('lazy'),
+      function()
+        Snacks.picker.lazy()
+      end,
       desc = 'Lazy plugins',
     },
     -- lists
-    { '<Leader>x', picker('qflist', { focus = 'list' }), desc = 'Quickfix/Lists' },
-    { '<C-q>', picker('qflist', { focus = 'list' }), desc = 'Quickfix/Lists' },
+    {
+      '<Leader>x',
+      function()
+        Snacks.picker.qflist({ focus = 'list' })
+      end,
+      desc = 'Quickfix/Lists',
+    },
+    {
+      '<C-q>',
+      function()
+        Snacks.picker.qflist({ focus = 'list' })
+      end,
+      desc = 'Quickfix/Lists',
+    },
     -- LSP pickers / hierarchy
-    { 'gai', picker('lsp_incoming_calls', { focus = 'list' }), desc = 'Incoming calls' },
+    {
+      'gai',
+      function()
+        Snacks.picker.lsp_incoming_calls()
+      end,
+      desc = 'Incoming calls',
+    },
     {
       'gaI',
       function()
@@ -277,56 +359,71 @@ return {
     {
       'gw',
       function()
-        require('snacks.picker').projects({ confirm = add_workspace_folder })
+        Snacks.picker.projects({ confirm = add_workspace_folder })
       end,
       desc = 'Add workspace folder',
     },
     {
       'gR',
       function()
-        require('snacks.picker').lsp_references()
+        Snacks.picker.lsp_references()
       end,
       desc = 'LSP references',
     },
 
     {
       '<Leader>lR',
-      picker('lsp_references'),
+      function()
+        Snacks.picker.lsp_references()
+      end,
       desc = 'LSP references',
     },
     {
       '<Leader>lW',
       function()
-        require('snacks.picker').projects({ confirm = add_workspace_folder })
+        Snacks.picker.projects({ confirm = add_workspace_folder })
       end,
       desc = 'Add workspace folder',
     },
     {
       '<Leader>lc',
       function()
-        require('snacks.picker').lsp_config()
+        Snacks.picker.lsp_config()
       end,
       desc = 'LSP config',
     },
     {
       '<Leader>lg',
       function()
-        require('snacks.picker').lsp_workspace_symbols()
+        Snacks.picker.lsp_workspace_symbols()
       end,
       desc = 'Search workspace symbols',
     },
-    { '<Leader>ld', picker('diagnostics', { focus = 'list' }), desc = 'Search diagnostics' },
+    {
+      '<Leader>ld',
+      function()
+        Snacks.picker.diagnostics_buffer()
+      end,
+      desc = 'Search diagnostics',
+    },
+    {
+      '<Leader>lD',
+      function()
+        Snacks.picker.diagnostics()
+      end,
+      desc = 'Search diagnostics',
+    },
     {
       '<Leader>ls',
       function()
-        require('snacks.picker').lsp_symbols({ filter = { default = true, lua = true } })
+        Snacks.picker.lsp_symbols({ filter = { default = true, lua = true } })
       end,
       desc = 'Get Symbols',
     },
     {
       '<Leader>lt',
       function()
-        require('snacks.picker').treesitter({ focus = 'list', layout = 'right', filter = { lua = true } })
+        Snacks.picker.treesitter({ focus = 'list', layout = 'right', filter = { lua = true } })
       end,
       desc = 'Treesitter Symbols',
     },
@@ -334,28 +431,28 @@ return {
     {
       '<Leader>ghi',
       function()
-        require('snacks.gh').issue({ state = 'open' })
+        Snacks.gh.issue({ state = 'open' })
       end,
       desc = 'Open Issues',
     },
     {
       '<Leader>ghI',
       function()
-        require('snacks.gh').issue({ state = 'all' })
+        Snacks.gh.issue({ state = 'all' })
       end,
       desc = 'All Issues',
     },
     {
       '<Leader>ghp',
       function()
-        require('snacks.gh').pr({ state = 'open' })
+        Snacks.gh.pr({ state = 'open' })
       end,
       desc = 'Pull Requests (Open)',
     },
     {
       '<Leader>ghP',
       function()
-        require('snacks.gh').pr({ state = 'all' })
+        Snacks.gh.pr({ state = 'all' })
       end,
       desc = 'Pull Requests (All)',
     },
@@ -364,21 +461,21 @@ return {
     {
       '<Leader>c',
       function()
-        require('snacks').bufdelete()
+        Snacks.bufdelete()
       end,
       desc = 'Close buffer',
     },
     {
       '<Leader>C',
       function()
-        require('snacks').bufdelete({ force = true })
+        Snacks.bufdelete({ force = true })
       end,
       desc = 'Force close buffer',
     },
     {
       '<Leader>bC',
       function()
-        require('snacks').bufdelete.all()
+        Snacks.bufdelete.all()
       end,
       desc = 'Close all buffers',
     },
@@ -386,49 +483,49 @@ return {
     {
       '<Leader>R',
       function()
-        require('snacks').rename.rename_file()
+        Snacks.rename.rename_file()
       end,
       desc = 'Rename file',
     },
     {
       '<Leader>h',
       function()
-        require('snacks').dashboard.open()
+        Snacks.dashboard.open()
       end,
       desc = 'Dashboard',
     },
     {
       '<Leader>uD',
       function()
-        require('snacks').notifier.hide()
+        Snacks.notifier.hide()
       end,
       desc = 'Dismiss notifications',
     },
     {
       '<Leader>u|',
       function()
-        require('snacks').toggle.indent():toggle()
+        Snacks.toggle.indent():toggle()
       end,
       desc = 'Toggle indent guides',
     },
     {
       '<Leader>uh',
       function()
-        require('snacks').toggle.inlay_hints():toggle()
+        Snacks.toggle.inlay_hints():toggle()
       end,
       desc = 'Toggle indent guides',
     },
     {
       '<Leader>gg',
       function()
-        require('snacks').lazygit.open()
+        Snacks.lazygit.open()
       end,
       desc = 'Lazygit',
     },
     {
       '<Leader>gH',
       function()
-        require('snacks').lazygit.log_file()
+        Snacks.lazygit.log_file()
       end,
       desc = 'Log (file)',
     },
@@ -438,6 +535,13 @@ return {
         Snacks.zen.zen()
       end,
       desc = 'Zen mode (centered)',
+    },
+    {
+      '<Leader>uN',
+      function()
+        Snacks.notifier.hide()
+      end,
+      desc = 'Dismiss All Notifications',
     },
   },
   ---@module "snacks"
@@ -488,6 +592,15 @@ return {
               filename_only = true,
             },
           },
+        },
+        lsp_incoming_calls = {
+          focus = 'list',
+        },
+        diagnostics = {
+          focus = 'list',
+        },
+        diagnostics_buffer = {
+          focus = 'list',
         },
       },
       enabled = true,
@@ -549,7 +662,7 @@ return {
             -- smart = buffers + recent files (instant) plus fd results streamed
             -- in; avoids waiting on a cold full-directory scan (slow on Windows).
             action = function()
-              require('snacks.picker').smart({ layout = 'dropdown', filter = { cwd = true } })
+              Snacks.picker.smart({ layout = 'dropdown', filter = { cwd = true } })
             end,
           },
           { icon = '󱎸', key = 'w', desc = 'Find Word', action = '<Leader>fw' },
@@ -574,7 +687,7 @@ return {
             key = 't',
             desc = 'Themes',
             action = function()
-              require('snacks.picker').colorschemes()
+              Snacks.picker.colorschemes()
             end,
           },
           { icon = '󰙨', key = 'l', desc = 'Leetcode', action = '<Cmd>Leet<CR>' },
