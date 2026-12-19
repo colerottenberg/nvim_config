@@ -13,6 +13,7 @@ return {
       { path = 'lazy.nvim', words = { 'Lazy' } },
       { path = 'snacks.nvim', words = { 'Snacks' } },
       { path = 'lazydev.nvim', words = { 'LazyDev' } },
+      { path = 'powershell.nvim', words = { 'powershell' } },
       { path = 'rustaceanvim', words = { 'rustaceanvim' } },
       { path = 'rustowl', words = { 'rustowl' } },
     },

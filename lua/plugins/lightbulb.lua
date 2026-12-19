@@ -7,6 +7,7 @@
 return {
   'kosayoda/nvim-lightbulb',
   event = 'LspAttach',
+  ---@module "nvim-lightbulb"
   ---@type nvim-lightbulb.Config
   opts = {
     -- Priority of the lightbulb for all handlers except float.

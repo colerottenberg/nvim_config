@@ -1,16 +1,15 @@
+---@type LazySpec[]
 return {
-  -- automatic bulleted lists
-  ---@type LazySpec
   {
     'bullets-vim/bullets.nvim',
     ft = { 'markdown', 'text', 'gitcommit' },
+    ---@module "bullets"
     ---@type bullets.Config
     opts = {
       enabled_file_types = { 'markdown', 'text', 'gitcommit' },
     },
   },
   --- Rendering Markdown
-  ---@type LazySpec
   {
     'MeanderingProgrammer/render-markdown.nvim',
     ft = { 'markdown', 'Avante' },
@@ -40,6 +39,7 @@ return {
         ft = { 'markdown' },
       },
     },
+    ---@module "render-markdown"
     ---@type render.md.Config
     opts = {
       file_types = { 'markdown' },

@@ -4,6 +4,8 @@ return {
   'hat0uma/csvview.nvim',
   ft = { 'csv', 'tsv' },
   cmd = { 'CsvViewEnable', 'CsvViewDisable', 'CsvViewToggle' },
+  ---@module "csvview"
+  ---@type CsvView.Options
   opts = {
     view = {
       display_mode = 'border',
@@ -60,9 +62,7 @@ return {
       },
     },
   },
-  ---@param self LazyPlugin
-  ---@param opts CsvView.Options
-  config = function(self, opts)
+  config = function(_, opts)
     local csvview = require('csvview')
     csvview.setup(opts)
     -- Add Toggle Mapping
