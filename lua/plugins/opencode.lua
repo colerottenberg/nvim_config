@@ -4,7 +4,6 @@ return {
   ---@module "opencode"
   ---@type OpencodeConfig
   opts = {
-    ---@type OpencodeServerConfig
     server = {
       auto_kill = false,
     },
@@ -26,8 +25,11 @@ return {
       },
     },
     ui = {
+      input_position = 'top',
+      position = 'left',
       completion = {
         file_sources = {
+          enabled = true,
           preferred_cli_tool = 'rg',
         },
       },
