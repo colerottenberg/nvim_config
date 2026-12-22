@@ -169,4 +169,5 @@ return {
     'folke/snacks.nvim',
     'MunifTanjim/nui.nvim',
   },
+  event = 'VeryLazy',
 }
