@@ -6,6 +6,9 @@
 
 local map = vim.keymap.set
 
+local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+
 -- ── Standard operations ───────────────────────────────────────────────────
 map({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true, desc = 'Move cursor down' })
 map({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true, desc = 'Move cursor up' })
@@ -87,10 +90,10 @@ map('x', '<Tab>', '>gv', { desc = 'Indent line' })
 map('x', '<S-Tab>', '<gv', { desc = 'Unindent line' })
 
 -- Terminal window navigation (matches split navigation from smart-splits).
-map('t', '<C-w><C-H>', '<Cmd>wincmd h<CR>', { desc = 'Terminal left window navigation' })
-map('t', '<C-w><C-J>', '<Cmd>wincmd j<CR>', { desc = 'Terminal down window navigation' })
-map('t', '<C-w><C-K>', '<Cmd>wincmd k<CR>', { desc = 'Terminal up window navigation' })
-map('t', '<C-w><C-L>', '<Cmd>wincmd l<CR>', { desc = 'Terminal right window navigation' })
+map('t', '<C-H>', '<Cmd>wincmd h<CR>', { desc = 'Terminal left window navigation' })
+map('t', '<C-J>', '<Cmd>wincmd j<CR>', { desc = 'Terminal down window navigation' })
+map('t', '<C-K>', '<Cmd>wincmd k<CR>', { desc = 'Terminal up window navigation' })
+map('t', '<C-L>', '<Cmd>wincmd l<CR>', { desc = 'Terminal right window navigation' })
 
 -- ── UI / UX toggles (<Leader>u*) ──────────────────────────────────────────
 local function notify_toggle(name, value)
@@ -176,3 +179,7 @@ map('n', '<Leader>lyo', function()
   vim.lsp.buf.typehierarchy('supertypes')
 end, { desc = 'View supertypes' })
 map('n', 'ga', '', { desc = 'View Calls' })
+
+map('n', '<C-BS>', function()
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = 'Clear multicursors' })

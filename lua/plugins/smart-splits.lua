@@ -5,28 +5,28 @@ return {
   'mrjones2014/smart-splits.nvim',
   keys = {
     {
-      '<C-w><C-H>',
+      '<C-H>',
       function()
         require('smart-splits').move_cursor_left()
       end,
       desc = 'Move to left split',
     },
     {
-      '<C-w><C-J>',
+      '<C-J>',
       function()
         require('smart-splits').move_cursor_down()
       end,
       desc = 'Move to below split',
     },
     {
-      '<C-w><C-K>',
+      '<C-K>',
       function()
         require('smart-splits').move_cursor_up()
       end,
       desc = 'Move to above split',
     },
     {
-      '<C-w><C-L>',
+      '<C-L>',
       function()
         require('smart-splits').move_cursor_right()
       end,
